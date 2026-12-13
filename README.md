@@ -12,7 +12,7 @@ A library system built as Spring Boot microservices. Members search books and as
 |---|---|---|
 | [Eyad Yasser] | [212400188] | Member Service |
 | [Habiba Mohamed Shafik] | [212400657] | Book Service, API Gateway,OCL documentation |
-| [Razan Mohamed] | [212401660] | Finea Service, Frontend |
+| [Razan Mohamed] | [212401660] | Fines Service, Frontend |
 | [Mohamed Ahmed] | [212400363] | ERD, Docker, Eureka server, linking the project |
 | [Aisha Yasser] | [212400335] | All the diagrams, SRS |
 | [Habiba Hassan] | [212400324] | Loan service |
