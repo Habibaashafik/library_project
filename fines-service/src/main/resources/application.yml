@@ -1,0 +1,47 @@
+server:
+  port: ${SERVER_PORT:8084}
+
+spring:
+  application:
+    name: fines-service
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/fines_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root12345}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: false
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+library:
+  fine:
+    daily-rate: ${FINE_DAILY_RATE:5.00}
+
+security:
+  jwt:
+    # Development fallback only. Replace with the exact shared signing key/config used by Members Service.
+    secret: ${JWT_SECRET:bGlicmFyeS1kZXYtc2VjcmV0LWtleS1jaGFuZ2UtdGhpczMyYnl0ZXMh}
+  internal:
+    # Set the same value in Loan Service. Never use this development value in production.
+    api-key: ${INTERNAL_SERVICE_API_KEY:dev-internal-key-change-me}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
