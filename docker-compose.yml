@@ -1,0 +1,109 @@
+name: library
+
+x-common-env: &common-env
+  EUREKA_URL: http://eureka-server:8761/eureka/
+  JWT_SECRET: ${JWT_SECRET:-bGlicmFyeS1kZXYtc2VjcmV0LWtleS1jaGFuZ2UtdGhpczMyYnl0ZXMh}
+  INTERNAL_SERVICE_API_KEY: ${INTERNAL_SERVICE_API_KEY:-dev-internal-key-change-me}
+  DB_USERNAME: root
+  DB_PASSWORD: ${DB_PASSWORD:-root12345}
+
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root12345}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  eureka-server:
+    build: ./eureka-server
+    restart: unless-stopped
+    ports:
+      - "8761:8761"
+
+  member-service:
+    build: ./member-service
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      DB_URL: jdbc:mysql://mysql:3306/member_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+    ports:
+      - "8086:8086"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+
+  book-service:
+    build: ./book-service
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      DB_URL: jdbc:mysql://mysql:3306/book_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+    ports:
+      - "8082:8082"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+
+  loans-service:
+    build: ./loans-service
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      DB_URL: jdbc:mysql://mysql:3306/loan_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+    ports:
+      - "8083:8083"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+
+  fines-service:
+    build: ./fines-service
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      DB_URL: jdbc:mysql://mysql:3306/fines_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+    ports:
+      - "8084:8084"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+
+  frontend:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "5500:80"
+    volumes:
+      - ./Frontend:/usr/share/nginx/html:ro
+    depends_on:
+      - api-gateway
+
+  api-gateway:
+    build: ./api-gateway
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+    ports:
+      - "8085:8085"
+    depends_on:
+      eureka-server:
+        condition: service_started
+
+volumes:
+  mysql-data:
